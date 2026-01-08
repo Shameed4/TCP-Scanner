@@ -1,78 +1,68 @@
-# Installation instructions
-Install scapy: `pip install scapy`
+# TCP Port Scanner
 
-# Program summary
-On bottom, check if it's main script. If it is, parse arguments and handle given ports. 
+A Python network reconnaissance tool that performs TCP SYN scans and identifies service types on open ports.
 
-Iterate through specified ports and send a TCP syn message to each port. If the port responds, we check which kind of TCP server it is.
-My order of checking was based on the fact that TLS was more specific than TCP, and server initiated is more specific than HTTP which is more specific than generic servers. Thus, my specific ordering was
-1. Server initiated TLS (check if response is sent when TCP socket is wrapped around TLS and requests without sending)
-2. Server initiated TCP (check if response is sent when TCP socket requests without sending)
-3. HTTPS (check if response is sent when TCP socket is wrapped around TLS and sends HTTP request)
-4. HTTP (check if response is sent when TCP socket sends HTTP request)
-5. Generic TLS (check if response is sent when TCP socket is wrapped around TLS and sends blank lines)
-6. Generic TCP (check if response is sent when TCP socket sends blank lines)
+## Overview
 
+This project demonstrates network programming concepts including raw packet manipulation, socket programming, and TLS/SSL communication. Built as a learning exercise to understand port scanning techniques and service fingerprinting.
 
-# Outputs
-└─# python tcpscan.py ftp.dlptest.com -p 21       
-Host: ftp.dlptest.com:21
-Type: (1) TCP server-initiated
-Response: 220 Welcome to the DLP Test FTP Server
+## Features
 
+- **SYN Scanning**: Implements TCP SYN scan using Scapy for stealthy port detection
+- **Service Fingerprinting**: Identifies 6 different service types through banner grabbing and protocol testing
+- **Multiple Connection Methods**: Tests both plaintext TCP and TLS-encrypted connections
+- **Flexible Scanning**: Supports single ports, port ranges, or predefined common ports
 
-└─# python tcpscan.py imap.gmail.com -p 993
-Host: imap.gmail.com:993
-Type: (2) TLS server-initiated
-Response: * OK Gimap ready for requests from 130.245.192.15 jb13mb121801984wmb
+## Technologies Used
 
-┌──(root㉿kali)-[/home/kali/CSE363HW2]
-└─# python tcpscan.py example.com          
-Host: example.com:80
-Type: (3) HTTP server
-Response: HTTP/1.0 400 Bad Request
-Server: AkamaiGHost
-Mime-Version: 1.0
-Content-Type: text/html
-Content-Length: 312
-Expires: Mon, 31 Mar 2025 03:31:55 GMT
-Date: Mon, 31 Mar 2025 03:31:55 GMT
-Connection: close
+- **Python 3**: Core programming language
+- **Scapy**: Raw packet manipulation for SYN scanning
+- **Socket**: TCP connection handling and banner grabbing
+- **SSL/TLS**: Secure connection testing and certificate handling
 
-<HTML><HEAD>
-<TITLE>Invalid URL</TITLE>
-</HEAD><BODY>
-<H1>Invalid URL</H1>
-The requested URL "&#91;no&#32;URL&#93;", is invalid.<p>
-Reference&#32;&#35;9&#46;88f6d517&#46;1743391915&#46;e12d2ea5
-<P>https&#58;&#47;&#47;errors&#46;edgesuite&#46;net&#47;9&#46;88f6d517&#46;1743391915&#46;e12d2ea5</P>
-</BODY></HTML>
+## Service Detection Logic
 
+The scanner attempts to identify services in a specific order:
 
-Host: example.com:443
-Type: (4) HTTPS server
-Response: HTTP/1.0 400 Bad Request
-Server: AkamaiGHost
-Mime-Version: 1.0
-Content-Type: text/html
-Content-Length: 312
-Expires: Mon, 31 Mar 2025 03:32:08 GMT
-Date: Mon, 31 Mar 2025 03:32:08 GMT
-Connection: close
+1. **TCP server-initiated**: Server sends banner immediately (e.g., SSH, FTP)
+2. **TLS server-initiated**: Server sends data over TLS without prompt
+3. **HTTP server**: Responds to HTTP GET requests
+4. **HTTPS server**: Responds to HTTPS GET requests over TLS
+5. **Generic TCP server**: Responds to arbitrary data
+6. **Generic TLS server**: Responds to arbitrary data over TLS
 
-<HTML><HEAD>
-<TITLE>Invalid URL</TITLE>
-</HEAD><BODY>
-<H1>Invalid URL</H1>
-The requested URL "&#91;no&#32;URL&#93;", is invalid.<p>
-Reference&#32;&#35;9&#46;86f6d517&#46;1743391928&#46;d39ea088
-<P>https&#58;&#47;&#47;errors&#46;edgesuite&#46;net&#47;9&#46;86f6d517&#46;1743391928&#46;d39ea088</P>
-</BODY></HTML>
+## Usage Examples
 
-(after setting up local server)
-┌──(root㉿kali)-[/home/kali/CSE363HW2]
-└─# python tcpscan.py 127.0.0.1 -p 1235
-Host: 127.0.0.1:1235
-Type: (5) Generic TCP server
-Response: Hello world!
+Scan common ports:
+```bash
+sudo python3 port_scanner.py 192.168.1.1
+```
 
+Scan specific port:
+```bash
+sudo python3 port_scanner.py 192.168.1.1 -p 80
+```
+
+Scan port range:
+```bash
+sudo python3 port_scanner.py 192.168.1.1 -p 1-1000
+```
+
+## Technical Concepts Demonstrated
+
+- Raw socket programming with Scapy
+- TCP three-way handshake manipulation
+- SSL/TLS context management
+- Banner grabbing techniques
+- Protocol detection and fingerprinting
+- Error handling for network timeouts and connection failures
+
+## Requirements
+
+- Python 3.6+
+- Scapy library
+- Root/Administrator privileges (for SYN scanning)
+
+## Note
+
+This tool was created for educational purposes to demonstrate network programming and security concepts. Use only on networks you own or have explicit permission to test.
